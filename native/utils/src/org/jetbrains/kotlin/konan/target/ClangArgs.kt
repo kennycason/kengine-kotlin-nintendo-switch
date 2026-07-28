@@ -154,7 +154,7 @@ sealed class ClangArgs(
             val cxxHeaders = "$absoluteTargetSysRoot/include/c++/$gccVersion"
             listOf(
                     "-D_GNU_SOURCE",
-                    "-mtp=tpidrro_el0",
+                    "-femulated-tls",
                     "-ftls-model=local-exec",
                     "-Wno-unused-command-line-argument",
                     "-Wno-missing-field-initializers",
