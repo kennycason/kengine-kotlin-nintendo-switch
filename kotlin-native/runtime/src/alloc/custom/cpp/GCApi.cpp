@@ -11,7 +11,7 @@
 #include <cstring>
 #include <limits>
 
-#ifndef KONAN_WINDOWS
+#if !defined(KONAN_WINDOWS) && !defined(KONAN_SWITCH)
 #include <sys/mman.h>
 #endif
 
@@ -105,6 +105,8 @@ void* SafeAlloc(uint64_t size) noexcept {
     } else {
 #if KONAN_WINDOWS
         RuntimeFail("mmap is not available on mingw");
+#elif KONAN_SWITCH
+        RuntimeFail("mmap is not available on switch");
 #elif KONAN_LINUX
         memory = mmap(nullptr, size, PROT_WRITE | PROT_READ, MAP_ANONYMOUS | MAP_PRIVATE | MAP_NORESERVE | MAP_POPULATE, -1, 0);
         error = memory == MAP_FAILED;
@@ -129,6 +131,8 @@ void Free(void* ptr, size_t size) noexcept {
     } else {
 #if KONAN_WINDOWS
         RuntimeFail("mmap is not available on mingw");
+#elif KONAN_SWITCH
+        RuntimeFail("mmap is not available on switch");
 #else
         auto result = munmap(ptr, size);
         RuntimeAssert(result == 0, "Failed to munmap: %s", strerror(errno));

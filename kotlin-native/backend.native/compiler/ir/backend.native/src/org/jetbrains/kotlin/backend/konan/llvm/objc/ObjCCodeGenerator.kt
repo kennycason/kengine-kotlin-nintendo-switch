@@ -65,7 +65,7 @@ internal open class ObjCCodeGenerator(val codegen: CodeGenerator) {
         val asmStringBytes = asmString.toByteArray()
         LLVMGetInlineAsm(
                 Ty = functionType(llvm.voidType, false),
-                AsmString = asmStringBytes.toCValues(),
+                AsmString = asmString,
                 AsmStringSize = asmStringBytes.size.signExtend(),
                 Constraints = null,
                 ConstraintsSize = 0,

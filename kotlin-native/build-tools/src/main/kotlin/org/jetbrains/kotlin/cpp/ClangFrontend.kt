@@ -199,8 +199,8 @@ abstract class ClangFrontend @Inject constructor(
     // TODO: Consider configuring full clang execution from the plugin instead.  
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
-    val executable: Provider<RegularFile> = layout.file(compiler.map {
-        val executable = execClang.resolveExecutable(it)
+    val executable: Provider<RegularFile> = layout.file(providers.provider {
+        val executable = execClang.resolveKonanExecutable(targetName.get(), compiler.get())
         val executableSuffix = when (HostManager.host.family) {
             Family.MINGW -> ".exe"
             else -> ""

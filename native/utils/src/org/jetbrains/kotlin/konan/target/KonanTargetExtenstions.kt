@@ -18,6 +18,7 @@ fun KonanTarget.binaryFormat() = when (family) {
     Family.OSX -> BinaryFormat.MACH_O
     Family.ANDROID -> BinaryFormat.ELF
     Family.LINUX -> BinaryFormat.ELF
+    Family.SWITCH -> BinaryFormat.ELF
     Family.MINGW -> BinaryFormat.PE_COFF
 }
 
@@ -44,7 +45,8 @@ fun KonanTarget.supportsMimallocAllocator(): Boolean =
         is KonanTarget.WATCHOS_ARM32, is KonanTarget.WATCHOS_ARM64,
         is KonanTarget.WATCHOS_SIMULATOR_ARM64, is KonanTarget.WATCHOS_X64,
         is KonanTarget.TVOS_ARM64, is KonanTarget.TVOS_SIMULATOR_ARM64, is KonanTarget.TVOS_X64,
-        is KonanTarget.ANDROID_X86, is KonanTarget.ANDROID_ARM32 -> false // aren't tested.
+        is KonanTarget.ANDROID_X86, is KonanTarget.ANDROID_ARM32,
+        is KonanTarget.SWITCH_ARM64 -> false // aren't tested.
         else -> false
     }
 
@@ -61,7 +63,7 @@ fun KonanTarget.supportsCoreSymbolication(): Boolean =
                 KonanTarget.WATCHOS_X64, KonanTarget.WATCHOS_SIMULATOR_ARM64
         )
 
-fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX
+fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX || family == Family.SWITCH
 // MINGW_X64 target does not support GCC unwind, since its sysroot contains libgcc version < 12 having misfeature, see KT-49240
 fun KonanTarget.supportsWinAPIUnwind(): Boolean = this is KonanTarget.MINGW_X64
 

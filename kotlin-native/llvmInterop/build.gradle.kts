@@ -1,10 +1,30 @@
 import org.jetbrains.kotlin.PlatformInfo
 import org.jetbrains.kotlin.konan.target.TargetWithSanitizer
 import org.jetbrains.kotlin.tools.lib
+import java.io.ByteArrayOutputStream
 
 plugins {
     kotlin("jvm")
     id("native-interop-plugin")
+}
+
+fun llvmStaticLinkerOpts(llvmDir: String): List<String> {
+    val llvmConfig = file("$llvmDir/bin/llvm-config")
+    if (!llvmConfig.isFile) return emptyList()
+
+    val output = ByteArrayOutputStream()
+    exec {
+        commandLine(llvmConfig.absolutePath, "--link-static", "--libs", "all")
+        standardOutput = output
+    }
+
+    return output.toString().trim().split(Regex("\\s+")).filter { it.isNotBlank() }.map {
+        if (it.startsWith("-l")) {
+            "$llvmDir/lib/lib${it.removePrefix("-l")}.a"
+        } else {
+            it
+        }
+    }
 }
 
 kotlinNativeInterop {
@@ -25,6 +45,7 @@ kotlinNativeInterop {
             linkerOpts("-L${hostPlatform.absoluteTargetSysRoot}/usr/lib")
         }
         linkerOpts("-L$llvmDir/lib", "-L${rootProject.project(":kotlin-native:llvmDebugInfoC").layout.buildDirectory.get().asFile}", "-L${rootProject.project(":kotlin-native:libllvmext").layout.buildDirectory.get().asFile}")
+        linkerOpts(llvmStaticLinkerOpts(llvmDir))
     }
 }
 

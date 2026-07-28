@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.tools.solib
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.konan.target.*
+import java.io.ByteArrayOutputStream
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -64,17 +65,39 @@ if (libclangextIsEnabled) {
                     unnecessarySymbols.map { "-Wl,-U,$it" }
     )
 
-    val llvmLibs = listOf(
-            "clangAST", "clangASTMatchers", "clangAnalysis", "clangBasic", "clangDriver", "clangEdit",
-            "clangFrontend", "clangFrontendTool", "clangLex", "clangParse", "clangSema",
-            "clangRewrite", "clangRewriteFrontend", "clangStaticAnalyzerFrontend",
-            "clangStaticAnalyzerCheckers", "clangStaticAnalyzerCore", "clangSerialization",
-            "clangToolingCore",
-            "clangTooling", "clangFormat", "LLVMTarget", "LLVMMC", "LLVMLinker", "LLVMTransformUtils",
-            "LLVMBitWriter", "LLVMBitReader", "LLVMAnalysis", "LLVMProfileData", "LLVMCore",
-            "LLVMSupport", "LLVMBinaryFormat", "LLVMDemangle"
-    ).map { "${nativeDependencies.llvmPath}/lib/lib${it}.a" }
+    val llvmLibDir = file("${nativeDependencies.llvmPath}/lib")
+    val clangLibs = llvmLibDir.listFiles { file -> file.name.startsWith("libclang") && file.name.endsWith(".a") && file.name != "libclang.a" }
+            ?.sortedBy { it.name }
+            ?.map { it.absolutePath }
+            ?: emptyList()
+    val llvmConfig = file("${nativeDependencies.llvmPath}/bin/llvm-config")
+    val llvmLibs = if (llvmConfig.isFile) {
+        val output = ByteArrayOutputStream()
+        exec {
+            commandLine(llvmConfig.absolutePath, "--link-static", "--libs", "all")
+            standardOutput = output
+        }
+        output.toString().trim().split(Regex("\\s+")).filter { it.isNotBlank() }.map {
+            if (it.startsWith("-l")) {
+                "${nativeDependencies.llvmPath}/lib/lib${it.removePrefix("-l")}.a"
+            } else {
+                it
+            }
+        }
+    } else {
+        listOf(
+                "clangAST", "clangASTMatchers", "clangAnalysis", "clangBasic", "clangDriver", "clangEdit",
+                "clangFrontend", "clangFrontendTool", "clangLex", "clangParse", "clangSema",
+                "clangRewrite", "clangRewriteFrontend", "clangStaticAnalyzerFrontend",
+                "clangStaticAnalyzerCheckers", "clangStaticAnalyzerCore", "clangSerialization",
+                "clangToolingCore",
+                "clangTooling", "clangFormat", "LLVMTarget", "LLVMMC", "LLVMLinker", "LLVMTransformUtils",
+                "LLVMBitWriter", "LLVMBitReader", "LLVMAnalysis", "LLVMProfileData", "LLVMCore",
+                "LLVMSupport", "LLVMBinaryFormat", "LLVMDemangle"
+        ).map { "${nativeDependencies.llvmPath}/lib/lib${it}.a" }
+    }
 
+    ldflags.addAll(clangLibs)
     ldflags.addAll(llvmLibs)
     ldflags.addAll(listOf("-lpthread", "-lz", "-lm", "-lcurses"))
 }

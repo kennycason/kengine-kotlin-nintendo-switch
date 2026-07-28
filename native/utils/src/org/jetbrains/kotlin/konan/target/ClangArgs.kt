@@ -55,7 +55,7 @@ sealed class ClangArgs(
                     "SUPPORTS_SIGNPOSTS".takeIf { target.supportsSignposts },
             ).map { "KONAN_$it=1" }
             val otherOptions = listOfNotNull(
-                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF },
+                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.SWITCH },
                     "ELFSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
                     "__ANDROID__".takeIf { target.family == Family.ANDROID },
@@ -146,6 +146,23 @@ sealed class ClangArgs(
                 KonanTarget.ANDROID_ARM64 -> listOf("-mno-outline-atomics")
                 else -> emptyList()
             }
+        }
+
+        KonanTarget.SWITCH_ARM64 -> {
+            require(configurables is GccConfigurables)
+            val gccVersion = configurables.libGcc.substringAfterLast("/")
+            val cxxHeaders = "$absoluteTargetSysRoot/include/c++/$gccVersion"
+            listOf(
+                    "-D_GNU_SOURCE",
+                    "-mtp=tpidrro_el0",
+                    "-ftls-model=local-exec",
+                    "-Wno-unused-command-line-argument",
+                    "-Wno-missing-field-initializers",
+                    "-Wno-unused-but-set-variable",
+                    "-isystem", cxxHeaders,
+                    "-isystem", "$cxxHeaders/$targetTriple",
+                    "-isystem", "$cxxHeaders/backward"
+            )
         }
 
         else -> emptyList()

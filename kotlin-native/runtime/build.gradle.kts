@@ -627,7 +627,8 @@ val stdlibTask = tasks.register<Copy>("nativeStdlib") {
     from(stdlibBuildTask.map { it.outputs.files })
     into(project.layout.buildDirectory.dir("nativeStdlib"))
 
-    val allPossibleTargets = project.extensions.getByType<PlatformManager>().targetValues.map { it.name }
+    val allPossibleTargets = (project.extensions.getByType<PlatformManager>().targetValues.map { it.name } +
+            "switch_arm64").distinct()
     val kotlinVersion = kotlinVersion
     eachFile {
         if (name == "manifest") {

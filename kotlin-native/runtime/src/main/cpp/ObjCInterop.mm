@@ -123,7 +123,7 @@ void releaseAsAssociatedObjectImp(id self, SEL _cmd) {
   auto* classData = GetKotlinClassData(self);
   Class clazz = classData->objcClass;
   struct objc_super s = {self, clazz};
-  auto messenger = reinterpret_cast<void (*) (struct objc_super*, SEL _cmd)>(objc_msgSendSuper2);
+  auto messenger = reinterpret_cast<id (*) (struct objc_super*, SEL _cmd, ...)>(objc_msgSendSuper2);
   messenger(&s, @selector(release));
 }
 
@@ -134,7 +134,7 @@ void deallocImp(id self, SEL _cmd) {
   auto* classData = GetKotlinClassData(self);
   Class clazz = classData->objcClass;
   struct objc_super s = {self, clazz};
-  auto messenger = reinterpret_cast<void (*) (struct objc_super*, SEL _cmd)>(objc_msgSendSuper2);
+  auto messenger = reinterpret_cast<id (*) (struct objc_super*, SEL _cmd, ...)>(objc_msgSendSuper2);
   messenger(&s, @selector(dealloc));
 }
 

@@ -27,6 +27,7 @@ private abstract class LlvmLinkJob : WorkAction<LlvmLinkJob.Parameters> {
     interface Parameters : WorkParameters {
         val inputFiles: ConfigurableFileCollection
         val outputFile: RegularFileProperty
+        val targetName: Property<String>
         val arguments: ListProperty<String>
         val platformManager: Property<PlatformManager>
     }
@@ -36,7 +37,7 @@ private abstract class LlvmLinkJob : WorkAction<LlvmLinkJob.Parameters> {
 
     override fun execute() {
         with(parameters) {
-            execOperations.execLlvmUtility(platformManager.get(), "llvm-link") {
+            execOperations.execLlvmUtility(platformManager.get(), targetName.get(), "llvm-link") {
                 args = listOf("-o", outputFile.asFile.get().absolutePath) + arguments.get() + inputFiles.map { it.absolutePath }
             }
         }
@@ -59,6 +60,9 @@ abstract class LlvmLink : DefaultTask() {
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
+    @get:Input
+    abstract val targetName: Property<String>
+
     /**
      * Extra arguments for `llvm-link`.
      */
@@ -77,6 +81,7 @@ abstract class LlvmLink : DefaultTask() {
         workQueue.submit(LlvmLinkJob::class.java) {
             inputFiles.from(this@LlvmLink.inputFiles)
             outputFile.set(this@LlvmLink.outputFile)
+            targetName.set(this@LlvmLink.targetName)
             arguments.set(this@LlvmLink.arguments)
             platformManager.set(this@LlvmLink.platformManager)
         }

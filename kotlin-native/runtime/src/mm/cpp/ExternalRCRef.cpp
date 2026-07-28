@@ -31,7 +31,7 @@ RUNTIME_NOTHROW extern "C" void* Kotlin_native_internal_ref_createRetainedExtern
 
 RUNTIME_NOTHROW extern "C" void Kotlin_native_internal_ref_disposeExternalRCRef(void* ref) {
     RuntimeAssert(ref != nullptr, "Cannot handle nullptr");
-    if (auto obj = mm::externalRCRefAsPermanentObject(ref)) {
+    if (mm::externalRCRefAsPermanentObject(ref) != nullptr) {
         // Nothing to do.
         return;
     }
@@ -49,7 +49,7 @@ RUNTIME_NOTHROW extern "C" OBJ_GETTER(Kotlin_native_internal_ref_dereferenceExte
 
 RUNTIME_NOTHROW extern "C" void Kotlin_native_internal_ref_retainExternalRCRef(void* ref) {
     RuntimeAssert(ref != nullptr, "Cannot handle nullptr");
-    if (auto obj = mm::externalRCRefAsPermanentObject(ref)) {
+    if (mm::externalRCRefAsPermanentObject(ref) != nullptr) {
         // Nothing to do.
         return;
     }
@@ -58,7 +58,7 @@ RUNTIME_NOTHROW extern "C" void Kotlin_native_internal_ref_retainExternalRCRef(v
 
 RUNTIME_NOTHROW extern "C" void Kotlin_native_internal_ref_releaseExternalRCRef(void* ref) {
     RuntimeAssert(ref != nullptr, "Cannot handle nullptr");
-    if (auto obj = mm::externalRCRefAsPermanentObject(ref)) {
+    if (mm::externalRCRefAsPermanentObject(ref) != nullptr) {
         // Nothing to do.
         return;
     }
@@ -68,7 +68,7 @@ RUNTIME_NOTHROW extern "C" void Kotlin_native_internal_ref_releaseExternalRCRef(
 RUNTIME_NOTHROW extern "C" bool Kotlin_native_internal_ref_tryRetainExternalRCRef(void* ref) {
     AssertThreadState(ThreadState::kRunnable);
     RuntimeAssert(ref != nullptr, "Cannot handle nullptr");
-    if (auto obj = mm::externalRCRefAsPermanentObject(ref)) {
+    if (mm::externalRCRefAsPermanentObject(ref) != nullptr) {
         return true;
     }
     return mm::ObjCBackRef(static_cast<mm::RawSpecialRef*>(ref)).tryRetain();

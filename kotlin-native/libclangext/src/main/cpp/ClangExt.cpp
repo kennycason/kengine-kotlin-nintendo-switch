@@ -18,6 +18,7 @@
 
 #include <clang/AST/Attr.h>
 #include <clang/AST/DeclObjC.h>
+#include <clang/Basic/Version.h>
 #include <clang/Frontend/ASTUnit.h>
 #include "clang-c/ext.h"
 
@@ -134,12 +135,20 @@ extern "C" {
 
   enum CXNullabilityKind clang_Type_getNullabilityKind(CXType type, CXTypeAttributes attributes) {
 #if LIBCLANGEXT_ENABLE
+#if CLANG_VERSION_MAJOR >= 19
+    (void)type;
+#else
     CXTranslationUnit translationUnit = getTranslationUnit(type);
     ASTContext& astContext = getASTUnit(translationUnit)->getASTContext();
+#endif
 
     QualType qualType = unwrapCXTypeAttributes(attributes);
 
+#if CLANG_VERSION_MAJOR >= 19
+    auto kind = qualType->getNullability();
+#else
     auto kind = qualType->getNullability(astContext);
+#endif
     if (!kind) {
       return CXNullabilityKind_Unspecified;
     }

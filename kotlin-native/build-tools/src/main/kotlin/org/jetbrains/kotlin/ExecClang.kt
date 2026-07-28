@@ -67,6 +67,17 @@ abstract class ExecClang @Inject constructor(
         }
     }
 
+    fun resolveKonanExecutable(targetName: String?, executableOrNull: String?): String {
+        val target = platformManager.targetManager(targetName).target
+        return resolveKonanExecutable(target, executableOrNull)
+    }
+
+    private fun resolveKonanExecutable(target: KonanTarget, executableOrNull: String?): String =
+            when (target.family) {
+                Family.SWITCH -> resolveToolchainExecutable(target, executableOrNull)
+                else -> resolveExecutable(executableOrNull)
+            }
+
     // The bare ones invoke clang with system default sysroot.
 
     fun execBareClang(action: Action<in ExecSpec>): ExecResult {
@@ -106,7 +117,11 @@ abstract class ExecClang @Inject constructor(
     }
 
     fun execKonanClang(target: String, action: Action<in ExecSpec>): ExecResult {
-        return this.execClang(clangArgsForCppRuntime(target) + fixBrokenMacroExpansionInXcode15_3(target), action)
+        val konanTarget = platformManager.targetManager(target).target
+        return this.execClang(
+                clangArgsForCppRuntime(konanTarget) + fixBrokenMacroExpansionInXcode15_3(konanTarget),
+                action
+        ) { resolveKonanExecutable(konanTarget, it) }
     }
 
     // The toolchain ones execute clang from the toolchain.
@@ -119,10 +134,14 @@ abstract class ExecClang @Inject constructor(
         return execOperations.exec(extendedAction)
     }
 
-    private fun execClang(defaultArgs: List<String>, action: Action<in ExecSpec>): ExecResult {
+    private fun execClang(
+            defaultArgs: List<String>,
+            action: Action<in ExecSpec>,
+            executableResolver: (String?) -> String = this::resolveExecutable,
+    ): ExecResult {
         val extendedAction = Action<ExecSpec> {
             action.execute(this)
-            executable = resolveExecutable(executable)
+            executable = executableResolver(executable)
 
             val hostPlatform = platformManager.hostPlatform
             environment["PATH"] = fileOperations.configurableFiles(hostPlatform.clang.clangPaths).asPath +

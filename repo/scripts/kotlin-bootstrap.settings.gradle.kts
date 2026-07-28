@@ -146,12 +146,10 @@ fun RepositoryHandler.addBootstrapRepo(
     bootstrapVersion: String,
     additionalBootstrapRepos: List<String> = emptyList()
 ) {
+    val repositories = getKengineBootstrapOverrideRepos() + listOf(bootstrapRepo) + additionalBootstrapRepos
     exclusiveContent {
         forRepositories(
-            *(listOf(bootstrapRepo) + additionalBootstrapRepos)
-                .map {
-                    maven { url = uri(it) }
-                }
+            *repositories.map { maven { url = uri(it) } }
                 .toTypedArray()
         )
         filter {
@@ -171,6 +169,11 @@ fun RepositoryHandler.addBootstrapRepo(
             )
         }
     }
+}
+
+fun getKengineBootstrapOverrideRepos(): List<String> {
+    val repoDir = kotlinRootDir.resolve("build/kengine-bootstrap-overrides/repo")
+    return if (repoDir.isDirectory) listOf(repoDir.toURI().toString()) else emptyList()
 }
 
 @OptIn(kotlin.ExperimentalStdlibApi::class)

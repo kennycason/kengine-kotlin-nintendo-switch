@@ -101,7 +101,7 @@ public:
 private:
     bool tryRetainIgnoreState() noexcept {
         ObjHolder holder;
-        if (auto* obj = node_->tryRef(holder.slot())) {
+        if (node_->tryRef(holder.slot()) != nullptr) {
             node_->retainRef();
             return true;
         }
