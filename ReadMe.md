@@ -1,3 +1,7 @@
+# Kengine Kotlin Nintendo Switch Fork
+
+This is Kengine's fork of JetBrains' Kotlin repository for prototyping Kotlin/Native support for Nintendo Switch homebrew. The fork tracks upstream Kotlin while adding experimental `switch_arm64` target, toolchain, and runtime work needed by the `kengine-nintendo-switch` module.
+
 [![official project](https://jb.gg/badges/official.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
 [![TeamCity (simple build status)](https://img.shields.io/teamcity/http/teamcity.jetbrains.com/s/Kotlin_KotlinPublic_Compiler.svg)](https://teamcity.jetbrains.com/buildConfiguration/Kotlin_KotlinPublic_Compiler?branch=%3Cdefault%3E&buildTypeTab=overview&mode=builds)
 [![Maven Central](https://img.shields.io/maven-central/v/org.jetbrains.kotlin/kotlin-maven-plugin.svg)](https://search.maven.org/#search%7Cga%7C1%7Cg%3A%22org.jetbrains.kotlin%22)
