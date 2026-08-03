@@ -111,8 +111,8 @@ abstract class ExecClang @Inject constructor(
     }
 
     private fun resolveKonanExecutable(target: KonanTarget, executableOrNull: String?): String =
-            when (target.family) {
-                Family.N64 -> resolveToolchainExecutable(target, executableOrNull)
+            when (target.family.name) {
+                "N64" -> resolveToolchainExecutable(target, executableOrNull)
                 else -> resolveExecutable(executableOrNull)
             }
 
