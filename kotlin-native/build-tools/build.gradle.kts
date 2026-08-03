@@ -26,13 +26,24 @@ plugins {
     `kotlin-dsl`
 }
 
+val rootGradleProperties = Properties().apply {
+    rootProject.projectDir.resolve("../../gradle.properties").inputStream().use(::load)
+}
+val localNativeUtilsJar = rootProject.projectDir.resolve(
+        "../../native/utils/build/libs/kotlin-native-utils-${rootGradleProperties.getProperty("defaultSnapshotVersion")}.jar"
+)
+
+configurations.all {
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-native-utils")
+}
+
 dependencies {
     api(gradleApi())
 
     api("org.jetbrains.kotlin:kotlin-stdlib:${project.bootstrapKotlinVersion}")
     implementation("org.jetbrains.kotlin:kotlin-reflect:${project.bootstrapKotlinVersion}") { isTransitive = false }
     implementation("org.jetbrains.kotlin:kotlin-build-gradle-plugin:${kotlinBuildProperties.buildGradlePluginVersion}")
-    implementation("org.jetbrains.kotlin:kotlin-native-utils:${project.bootstrapKotlinVersion}")
+    implementation(files(localNativeUtilsJar))
 
     // To build Konan Gradle plugin
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${project.bootstrapKotlinVersion}")

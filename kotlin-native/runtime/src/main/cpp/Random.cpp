@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-#if KONAN_MACOSX || KONAN_IOS || KONAN_TVOS || KONAN_WATCHOS || KONAN_ANDROID
+#if KONAN_MACOSX || KONAN_IOS || KONAN_TVOS || KONAN_WATCHOS || KONAN_ANDROID || KONAN_N64
 #include <stdlib.h>
 #elif KONAN_LINUX
 #include <unistd.h>

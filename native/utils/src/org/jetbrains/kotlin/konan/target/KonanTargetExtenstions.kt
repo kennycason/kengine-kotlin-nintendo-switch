@@ -18,6 +18,7 @@ fun KonanTarget.binaryFormat() = when (family) {
     Family.OSX -> BinaryFormat.MACH_O
     Family.ANDROID -> BinaryFormat.ELF
     Family.LINUX -> BinaryFormat.ELF
+    Family.N64 -> BinaryFormat.ELF
     Family.MINGW -> BinaryFormat.PE_COFF
 }
 
@@ -26,6 +27,7 @@ fun KonanTarget.pointerBits() = when (architecture) {
     Architecture.X86 -> 32
     Architecture.ARM64 -> if (this == KonanTarget.WATCHOS_ARM64) 32 else 64
     Architecture.ARM32 -> 32
+    Architecture.MIPS32 -> 32
 }
 
 fun KonanTarget.supportsMimallocAllocator(): Boolean =
@@ -44,7 +46,8 @@ fun KonanTarget.supportsMimallocAllocator(): Boolean =
         is KonanTarget.WATCHOS_ARM32, is KonanTarget.WATCHOS_ARM64,
         is KonanTarget.WATCHOS_SIMULATOR_ARM64, is KonanTarget.WATCHOS_X64,
         is KonanTarget.TVOS_ARM64, is KonanTarget.TVOS_SIMULATOR_ARM64, is KonanTarget.TVOS_X64,
-        is KonanTarget.ANDROID_X86, is KonanTarget.ANDROID_ARM32 -> false // aren't tested.
+        is KonanTarget.ANDROID_X86, is KonanTarget.ANDROID_ARM32,
+        is KonanTarget.N64_MIPS32 -> false // aren't tested.
         else -> false
     }
 
@@ -61,7 +64,7 @@ fun KonanTarget.supportsCoreSymbolication(): Boolean =
                 KonanTarget.WATCHOS_X64, KonanTarget.WATCHOS_SIMULATOR_ARM64
         )
 
-fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX
+fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX || family == Family.N64
 // MINGW_X64 target does not support GCC unwind, since its sysroot contains libgcc version < 12 having misfeature, see KT-49240
 fun KonanTarget.supportsWinAPIUnwind(): Boolean = this is KonanTarget.MINGW_X64
 
@@ -92,12 +95,12 @@ fun KonanTarget.supportsIosCrashLog(): Boolean = when (this) {
  * TODO: reconsider once target MIPS can do proper 64-bit load/store/CAS.
  */
 fun KonanTarget.supports64BitAtomics(): Boolean = when (architecture) {
-    Architecture.ARM32 -> false
+    Architecture.ARM32, Architecture.MIPS32 -> false
     Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
 } && this != KonanTarget.WATCHOS_ARM64
 
 fun KonanTarget.supportsUnalignedAccess(): Boolean = when (architecture) {
-    Architecture.ARM32 -> false
+    Architecture.ARM32, Architecture.MIPS32 -> false
     Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
 } && this != KonanTarget.WATCHOS_ARM64
 
