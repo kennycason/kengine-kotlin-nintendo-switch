@@ -39,6 +39,7 @@ fun loadConfigurables(
     Family.LINUX -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
     Family.SWITCH -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+    Family.N64 -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
     Family.TVOS, Family.WATCHOS, Family.IOS, Family.OSX -> AppleConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 

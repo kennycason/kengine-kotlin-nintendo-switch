@@ -23,6 +23,7 @@ public enum class OsFamily {
     TVOS,
     WATCHOS,
     SWITCH
+    N64
 }
 
 /**

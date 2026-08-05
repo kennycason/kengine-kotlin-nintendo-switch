@@ -56,6 +56,7 @@ sealed class ClangArgs(
             ).map { "KONAN_$it=1" }
             val otherOptions = listOfNotNull(
                     "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.SWITCH },
+                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.N64 },
                     "ELFSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
                     "__ANDROID__".takeIf { target.family == Family.ANDROID },
@@ -149,6 +150,7 @@ sealed class ClangArgs(
         }
 
         KonanTarget.SWITCH_ARM64 -> {
+        KonanTarget.N64_MIPS32 -> {
             require(configurables is GccConfigurables)
             val gccVersion = configurables.libGcc.substringAfterLast("/")
             val cxxHeaders = "$absoluteTargetSysRoot/include/c++/$gccVersion"

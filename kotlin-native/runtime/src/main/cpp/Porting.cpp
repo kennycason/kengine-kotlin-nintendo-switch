@@ -249,6 +249,7 @@ NO_EXTERNAL_CALLS_CHECK uintptr_t currentThreadId() {
 #elif KONAN_LINUX
     return gettid();
 #elif KONAN_SWITCH
+#elif KONAN_N64
     return reinterpret_cast<uintptr_t>(pthread_self());
 #elif KONAN_WINDOWS
   return GetCurrentThreadId();

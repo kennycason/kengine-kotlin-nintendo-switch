@@ -35,6 +35,12 @@ val localNativeUtilsJar = rootProject.projectDir.resolve(
 
 configurations.all {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-native-utils")
+val useLocalNativeUtils = localNativeUtilsJar.exists()
+
+if (useLocalNativeUtils) {
+    configurations.all {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-native-utils")
+    }
 }
 
 dependencies {
@@ -44,6 +50,9 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect:${project.bootstrapKotlinVersion}") { isTransitive = false }
     implementation("org.jetbrains.kotlin:kotlin-build-gradle-plugin:${kotlinBuildProperties.buildGradlePluginVersion}")
     implementation(files(localNativeUtilsJar))
+    if (useLocalNativeUtils) {
+        implementation(files(localNativeUtilsJar))
+    }
 
     // To build Konan Gradle plugin
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${project.bootstrapKotlinVersion}")

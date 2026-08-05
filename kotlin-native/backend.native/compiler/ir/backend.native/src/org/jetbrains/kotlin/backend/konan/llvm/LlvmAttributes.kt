@@ -44,6 +44,7 @@ private fun shouldEnforceFramePointer(context: Context): Boolean {
     return when (context.config.target.family) {
         Family.OSX, Family.IOS, Family.WATCHOS, Family.TVOS -> context.shouldContainLocationDebugInfo()
         Family.LINUX, Family.MINGW, Family.ANDROID, Family.SWITCH -> false
+        Family.LINUX, Family.MINGW, Family.ANDROID, Family.N64 -> false
     }
 }
 
