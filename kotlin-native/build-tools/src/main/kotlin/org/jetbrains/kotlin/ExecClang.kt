@@ -74,7 +74,7 @@ abstract class ExecClang @Inject constructor(
 
     private fun resolveKonanExecutable(target: KonanTarget, executableOrNull: String?): String =
             when (target.family) {
-                Family.SWITCH -> resolveToolchainExecutable(target, executableOrNull)
+                Family.SWITCH, Family.N64 -> resolveToolchainExecutable(target, executableOrNull)
                 else -> resolveExecutable(executableOrNull)
             }
 
@@ -115,17 +115,6 @@ abstract class ExecClang @Inject constructor(
             else -> emptyMap()
         }.map { "-D${it.key}=${it.value}" }
     }
-
-    fun resolveKonanExecutable(targetName: String?, executableOrNull: String?): String {
-        val target = platformManager.targetManager(targetName).target
-        return resolveKonanExecutable(target, executableOrNull)
-    }
-
-    private fun resolveKonanExecutable(target: KonanTarget, executableOrNull: String?): String =
-            when (target.family.name) {
-                "N64" -> resolveToolchainExecutable(target, executableOrNull)
-                else -> resolveExecutable(executableOrNull)
-            }
 
     fun execKonanClang(target: String, action: Action<in ExecSpec>): ExecResult {
         val konanTarget = platformManager.targetManager(target).target
