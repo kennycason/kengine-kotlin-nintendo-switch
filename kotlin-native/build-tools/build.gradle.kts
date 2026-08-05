@@ -33,8 +33,6 @@ val localNativeUtilsJar = rootProject.projectDir.resolve(
         "../../native/utils/build/libs/kotlin-native-utils-${rootGradleProperties.getProperty("defaultSnapshotVersion")}.jar"
 )
 
-configurations.all {
-    exclude(group = "org.jetbrains.kotlin", module = "kotlin-native-utils")
 val useLocalNativeUtils = localNativeUtilsJar.exists()
 
 if (useLocalNativeUtils) {
@@ -49,7 +47,6 @@ dependencies {
     api("org.jetbrains.kotlin:kotlin-stdlib:${project.bootstrapKotlinVersion}")
     implementation("org.jetbrains.kotlin:kotlin-reflect:${project.bootstrapKotlinVersion}") { isTransitive = false }
     implementation("org.jetbrains.kotlin:kotlin-build-gradle-plugin:${kotlinBuildProperties.buildGradlePluginVersion}")
-    implementation(files(localNativeUtilsJar))
     if (useLocalNativeUtils) {
         implementation(files(localNativeUtilsJar))
     }
