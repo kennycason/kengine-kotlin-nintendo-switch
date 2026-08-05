@@ -19,7 +19,7 @@ enum class Family(
     LINUX("kexe", "lib", "so", "lib", "a"),
     MINGW("exe", "", "dll", "lib", "a"),
     ANDROID("kexe", "lib", "so", "lib", "a"),
-    SWITCH("elf", "lib", "so", "lib", "a");
+    SWITCH("elf", "lib", "so", "lib", "a"),
     N64("elf", "lib", "so", "lib", "a");
 
     @Deprecated(message = REMOVED_TARGET_MESSAGE, level = DeprecationLevel.ERROR)

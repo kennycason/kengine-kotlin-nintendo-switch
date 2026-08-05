@@ -55,8 +55,7 @@ sealed class ClangArgs(
                     "SUPPORTS_SIGNPOSTS".takeIf { target.supportsSignposts },
             ).map { "KONAN_$it=1" }
             val otherOptions = listOfNotNull(
-                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.SWITCH },
-                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.N64 },
+                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.SWITCH && target.family != Family.N64 },
                     "ELFSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
                     "__ANDROID__".takeIf { target.family == Family.ANDROID },
@@ -111,7 +110,7 @@ sealed class ClangArgs(
             }
         }
         // PIC is not required on Windows (and Clang will fail with `error: unsupported option '-fPIC'`)
-        if (configurables !is MingwConfigurables) {
+        if (configurables !is MingwConfigurables && target != KonanTarget.N64_MIPS32) {
             // `-fPIC` allows us to avoid some problems when producing dynamic library.
             // See KT-43502.
             add(listOf("-fPIC"))
@@ -150,13 +149,12 @@ sealed class ClangArgs(
         }
 
         KonanTarget.SWITCH_ARM64 -> {
-        KonanTarget.N64_MIPS32 -> {
             require(configurables is GccConfigurables)
             val gccVersion = configurables.libGcc.substringAfterLast("/")
             val cxxHeaders = "$absoluteTargetSysRoot/include/c++/$gccVersion"
             listOf(
                     "-D_GNU_SOURCE",
-                    "-femulated-tls",
+                    "-mtp=tpidrro_el0",
                     "-ftls-model=local-exec",
                     "-Wno-unused-command-line-argument",
                     "-Wno-missing-field-initializers",
@@ -164,6 +162,27 @@ sealed class ClangArgs(
                     "-isystem", cxxHeaders,
                     "-isystem", "$cxxHeaders/$targetTriple",
                     "-isystem", "$cxxHeaders/backward"
+            )
+        }
+
+        KonanTarget.N64_MIPS32 -> {
+            require(configurables is GccConfigurables)
+            val gccVersion = configurables.libGcc.substringAfterLast("/")
+            val cxxHeaders = "$absoluteTargetSysRoot/include/c++/$gccVersion"
+            listOf(
+                    "-D_GNU_SOURCE",
+                    "-DKONAN_NO_THREADS=1",
+                    "-femulated-tls",
+                    "-ftls-model=local-exec",
+                    "-Wno-unused-command-line-argument",
+                    "-Wno-missing-field-initializers",
+                    "-Wno-unused-but-set-variable",
+                    "-Wno-unused-private-field",
+                    "-isystem", "$absoluteTargetSysRoot/include/n64_stubs",
+                    "-isystem", cxxHeaders,
+                    "-isystem", "$cxxHeaders/mips64-elf",
+                    "-isystem", "$cxxHeaders/backward",
+                    "-isystem", "$absoluteTargetSysRoot/include"
             )
         }
 

@@ -77,6 +77,8 @@ open class HostManager() {
 
     private val switchTargets = setOf(
         SWITCH_ARM64,
+    )
+
     private val n64Targets = setOf(
         N64_MIPS32,
     )
@@ -84,10 +86,8 @@ open class HostManager() {
     val enabledByHost: Map<KonanTarget, Set<KonanTarget>> = mapOf(
         LINUX_X64 to commonTargets + n64Targets,
         MINGW_X64 to commonTargets,
-        MACOS_X64 to commonTargets + appleTargets + switchTargets,
-        MACOS_ARM64 to commonTargets + appleTargets + switchTargets
-        MACOS_X64 to commonTargets + appleTargets + n64Targets,
-        MACOS_ARM64 to commonTargets + appleTargets + n64Targets
+        MACOS_X64 to commonTargets + appleTargets + switchTargets + n64Targets,
+        MACOS_ARM64 to commonTargets + appleTargets + switchTargets + n64Targets
     )
 
     val enabled: List<KonanTarget>
@@ -198,7 +198,7 @@ open class HostManager() {
             "ios" to "ios_arm64",
             "iphone_sim" to "ios_x64",
             "mingw" to "mingw_x64",
-            "switch" to "switch_arm64"
+            "switch" to "switch_arm64",
             "n64" to "n64_mips32"
         )
 

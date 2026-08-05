@@ -85,8 +85,7 @@ sealed class KonanTarget(override val name: String, val family: Family, val arch
                 LINUX_X64,
                 MINGW_X64,
                 MACOS_X64, MACOS_ARM64,
-                LINUX_ARM64, SWITCH_ARM64, LINUX_ARM32_HFP
-                LINUX_ARM64, N64_MIPS32, LINUX_ARM32_HFP
+                LINUX_ARM64, SWITCH_ARM64, N64_MIPS32, LINUX_ARM32_HFP
             ).associateBy { it.name }
         }
 
